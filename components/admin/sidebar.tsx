@@ -10,11 +10,15 @@ import {
   CheckCircle,
   LogOut,
   LayoutDashboard,
+  BarChart3,
+  Sparkles,
 } from "lucide-react";
 
 const navItems = [
   { href: "/admin/drafts", label: "Черновики", icon: FileText },
   { href: "/admin/published", label: "Опубликовано", icon: CheckCircle },
+  { href: "/admin/analytics", label: "Аналитика", icon: BarChart3 },
+  { href: "/admin/ai-settings", label: "Настройки ИИ", icon: Sparkles },
 ];
 
 export function AdminSidebar() {

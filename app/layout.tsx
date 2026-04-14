@@ -12,7 +12,7 @@ const inter = Inter({
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: `${SITE_NAME} — Медиа о продажах`,
+    default: `${SITE_NAME} — медиа о продажах и Lexis Voice`,
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { SITE_NAME, PRODUCT_URL, PRODUCT_NAME, CATEGORIES } from "@/lib/constants";
+import { SITE_NAME, MEDIA_SERIES_NAME, PRODUCT_NAME, CATEGORIES } from "@/lib/constants";
+import { productUrl } from "@/lib/product-links";
 
 export function Footer() {
   return (
@@ -11,8 +12,11 @@ export function Footer() {
             <Link href="/" className="text-xl font-black">
               {SITE_NAME}
             </Link>
+            <p className="mt-0.5 text-xs font-medium uppercase tracking-wider text-background/50">
+              {MEDIA_SERIES_NAME}
+            </p>
             <p className="mt-2 text-sm text-background/60">
-              Медиа о продажах, управлении отделом продаж и AI-инструментах для бизнеса.
+              Корпоративное медиа о продажах: SEO-трафик и экспертный контент для РОПов и собственников.
             </p>
           </div>
 
@@ -37,13 +41,13 @@ export function Footer() {
             <h3 className="mb-3 text-sm font-bold uppercase tracking-wider">Продукт</h3>
             <nav className="flex flex-col gap-2">
               <a
-                href={PRODUCT_URL}
+                href={productUrl("/", "footer")}
                 className="text-sm text-background/60 transition-colors hover:text-background"
               >
                 {PRODUCT_NAME}
               </a>
               <a
-                href={`${PRODUCT_URL}/demo`}
+                href={productUrl("/demo", "footer")}
                 className="text-sm text-background/60 transition-colors hover:text-background"
               >
                 Запросить демо
@@ -73,7 +77,7 @@ export function Footer() {
 
         <div className="mt-8 border-t border-background/10 pt-8 text-center text-sm text-background/40">
           &copy; {new Date().getFullYear()} {SITE_NAME}. Проект{" "}
-          <a href={PRODUCT_URL} className="underline hover:text-background/60">
+          <a href={productUrl("/", "footer")} className="underline hover:text-background/60">
             {PRODUCT_NAME}
           </a>
         </div>

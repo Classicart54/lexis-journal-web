@@ -8,7 +8,8 @@ import {
   getCategoriesWithCounts,
   getArticlesByCategory,
 } from "@/lib/queries";
-import { CATEGORIES } from "@/lib/constants";
+import { HOME_INDUSTRY_BLOCK_SLUGS } from "@/lib/constants";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export const revalidate = 60;
 
@@ -19,9 +20,8 @@ export default async function HomePage() {
     getCategoriesWithCounts(),
   ]);
 
-  const displayCategories = CATEGORIES.slice(0, 3);
   const categoryBlocks = await Promise.all(
-    displayCategories.map((c) => getArticlesByCategory(c.slug, 3))
+    HOME_INDUSTRY_BLOCK_SLUGS.map((slug) => getArticlesByCategory(slug, 3))
   );
 
   const feedArticles = featured
@@ -30,6 +30,17 @@ export default async function HomePage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8">
+      {!isSupabaseConfigured() && (
+        <div
+          className="mb-8 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-foreground"
+          role="status"
+        >
+          <strong className="font-semibold">База не подключена.</strong> Укажите в{" "}
+          <code className="rounded bg-muted px-1 py-0.5 text-xs">.env.local</code> ключи Supabase
+          (см. README) — тогда появятся статьи и поиск.
+        </div>
+      )}
+
       {/* Hero */}
       {featured && (
         <section className="mb-12">
@@ -37,11 +48,11 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* Latest articles feed */}
+      {/* Лента «конвейера» — свежие материалы */}
       {feedArticles.length > 0 && (
         <section className="mb-16">
           <h2 className="mb-6 text-2xl font-black uppercase tracking-tight sm:text-3xl">
-            Свежее
+            Конвейер: свежее
           </h2>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {feedArticles.map((article) => (
@@ -56,8 +67,17 @@ export default async function HomePage() {
         <LeadMagnet />
       </section>
 
-      {/* Category blocks */}
+      {/* Индустриальные блоки по болям (как в карте продукта) */}
       <div className="mb-16 space-y-16">
+        <header>
+          <h2 className="text-2xl font-black uppercase tracking-tight sm:text-3xl">
+            Разборы по болям
+          </h2>
+          <p className="mt-2 max-w-2xl text-muted-foreground">
+            Возражения клиентов, найм в ОП и нейросети — отдельные потоки материалов, как у лучших
+            медиа по нишам.
+          </p>
+        </header>
         {categoryBlocks.map(({ category, articles }) =>
           category ? (
             <CategoryBlock key={category.id} category={category} articles={articles} />

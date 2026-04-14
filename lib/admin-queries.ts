@@ -1,8 +1,23 @@
 import { createClient } from "@/lib/supabase/server";
 import type { Article, Category, Tag } from "@/lib/types";
 
-export async function getAdminArticles(status?: string) {
+export type AdminArticleFilters = {
+  q?: string;
+  categoryId?: string;
+};
+
+export async function getAdminArticles(status?: string, filters?: AdminArticleFilters) {
   const supabase = await createClient();
+
+  let articleIds: string[] | undefined;
+  if (filters?.categoryId) {
+    const { data: links } = await supabase
+      .from("article_categories")
+      .select("article_id")
+      .eq("category_id", filters.categoryId);
+    articleIds = (links || []).map((l) => l.article_id);
+    if (articleIds.length === 0) return [];
+  }
 
   let query = supabase
     .from("articles")
@@ -11,6 +26,12 @@ export async function getAdminArticles(status?: string) {
 
   if (status) {
     query = query.eq("status", status);
+  }
+  if (articleIds) {
+    query = query.in("id", articleIds);
+  }
+  if (filters?.q?.trim()) {
+    query = query.ilike("title", `%${filters.q.trim()}%`);
   }
 
   const { data, error } = await query;

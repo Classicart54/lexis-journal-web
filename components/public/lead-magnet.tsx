@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
+import { productUrl } from "@/lib/product-links";
 import { CheckCircle } from "lucide-react";
 
 interface LeadMagnetProps {
@@ -13,18 +14,22 @@ interface LeadMagnetProps {
 
 export function LeadMagnet({ articleId, variant = "block" }: LeadMagnetProps) {
   const [email, setEmail] = useState("");
+  const [telegram, setTelegram] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!email.trim()) return;
+    const em = email.trim();
+    const tg = telegram.trim();
+    if (!em && !tg) return;
 
     setLoading(true);
     try {
       const supabase = createClient();
       await supabase.from("lead_captures").insert({
-        email: email.trim(),
+        email: em || null,
+        telegram: tg || null,
         source_article_id: articleId || null,
         magnet_type: "ai_prompts",
       });
@@ -36,61 +41,101 @@ export function LeadMagnet({ articleId, variant = "block" }: LeadMagnetProps) {
 
   if (submitted) {
     return (
-      <div className={variant === "block" ? "rounded-xl border border-border bg-muted px-6 py-10 text-center" : "flex items-center gap-2 text-sm text-green-600"}>
-        <CheckCircle className={variant === "block" ? "mx-auto mb-2 h-8 w-8 text-green-600" : "h-4 w-4"} />
-        <p className={variant === "block" ? "text-lg font-semibold" : ""}>Спасибо! Проверьте почту.</p>
+      <div
+        className={
+          variant === "block"
+            ? "rounded-xl border border-border bg-muted px-6 py-10 text-center"
+            : "flex items-center gap-2 text-sm text-green-600"
+        }
+      >
+        <CheckCircle
+          className={variant === "block" ? "mx-auto mb-2 h-8 w-8 text-green-600" : "h-4 w-4"}
+        />
+        <p className={variant === "block" ? "text-lg font-semibold" : ""}>
+          Спасибо! Если указали email — проверьте почту. В Telegram ответим в ближайшее время.
+        </p>
       </div>
     );
   }
 
   if (variant === "inline") {
     return (
-      <form onSubmit={handleSubmit} className="flex items-center gap-2">
+      <form onSubmit={handleSubmit} className="flex flex-wrap items-center gap-2">
         <Input
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="Ваш email"
-          required
-          className="h-9 w-48"
+          placeholder="Email"
+          className="h-9 w-44"
+        />
+        <Input
+          type="text"
+          value={telegram}
+          onChange={(e) => setTelegram(e.target.value)}
+          placeholder="@telegram"
+          className="h-9 w-36"
         />
         <Button type="submit" size="sm" disabled={loading}>
-          Получить
+          Отправить
         </Button>
       </form>
     );
   }
 
   return (
-    <section className="rounded-xl border border-border bg-muted px-6 py-10 text-center">
-      <h2 className="text-2xl font-bold tracking-tight">
-        Скачай промпты для ИИ-тренировки менеджеров
-      </h2>
-      <p className="mx-auto mt-2 max-w-md text-muted-foreground">
-        Бесплатная подборка промптов, которые помогут вашим менеджерам продавать лучше с помощью ИИ
-      </p>
+    <section className="rounded-xl border border-border bg-muted px-6 py-10">
+      <div className="mx-auto max-w-2xl text-center">
+        <h2 className="text-2xl font-bold tracking-tight">
+          Скачай промпты для ИИ-тренировки менеджеров
+        </h2>
+        <p className="mt-2 text-muted-foreground">
+          Бесплатная подборка промптов для отделов продаж. Оставьте email и/или Telegram — пришлём
+          материалы и сможем пригласить на демо продукта.
+        </p>
+      </div>
+
       <form
         onSubmit={handleSubmit}
-        className="mx-auto mt-6 flex max-w-md flex-col items-center gap-3 sm:flex-row"
+        className="mx-auto mt-6 flex max-w-lg flex-col gap-3 sm:max-w-2xl sm:flex-row sm:flex-wrap sm:justify-center"
       >
         <Input
           type="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="Ваш email"
-          required
-          className="w-full"
+          placeholder="Рабочий email"
+          className="sm:min-w-[220px] sm:flex-1"
         />
-        <Button type="submit" size="lg" disabled={loading} className="w-full sm:w-auto">
-          Получить
+        <Input
+          type="text"
+          value={telegram}
+          onChange={(e) => setTelegram(e.target.value)}
+          placeholder="Telegram (@username)"
+          className="sm:min-w-[200px] sm:flex-1"
+        />
+        <Button type="submit" size="lg" disabled={loading} className="sm:w-auto">
+          Получить материалы
         </Button>
       </form>
-      <p className="mt-3 text-xs text-muted-foreground">
-        Оставляя email, вы принимаете{" "}
+
+      <p className="mt-3 text-center text-xs text-muted-foreground">
+        Нужен хотя бы email или Telegram. Оставляя контакты, вы принимаете{" "}
         <a href="/privacy" className="underline">
-          Политику обработки персональных данных
+          политику обработки данных
         </a>
+        .
       </p>
+
+      <div className="mx-auto mt-8 max-w-xl rounded-lg border border-dashed border-border bg-background/80 px-4 py-5 text-center">
+        <p className="text-sm font-medium">Или сразу протестируйте ИИ-бота для менеджеров</p>
+        <a
+          href={productUrl("/", "lead_magnet")}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-3 inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90"
+        >
+          Перейти в Lexis Voice
+        </a>
+      </div>
     </section>
   );
 }

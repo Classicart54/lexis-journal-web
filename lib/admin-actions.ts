@@ -135,3 +135,20 @@ export async function uploadImage(formData: FormData) {
   const { data } = supabase.storage.from("article-images").getPublicUrl(path);
   return data.publicUrl;
 }
+
+export async function saveSystemPrompt(formData: FormData) {
+  const value = String(formData.get("value") ?? "");
+  const supabase = await createClient();
+
+  const { error } = await supabase.from("ai_settings").upsert(
+    {
+      key: "system_prompt",
+      value,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "key" }
+  );
+
+  if (error) throw error;
+  revalidatePath("/admin/ai-settings");
+}

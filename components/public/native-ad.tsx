@@ -1,4 +1,5 @@
-import { PRODUCT_URL, PRODUCT_NAME } from "@/lib/constants";
+import { PRODUCT_NAME } from "@/lib/constants";
+import { productUrl } from "@/lib/product-links";
 import { Button } from "@/components/ui/button";
 
 export function NativeAd() {
@@ -13,7 +14,7 @@ export function NativeAd() {
       <p className="mt-1 text-sm text-muted-foreground">
         {PRODUCT_NAME} анализирует звонки ваших менеджеров и даёт персональные рекомендации по улучшению скриптов продаж.
       </p>
-      <a href={`${PRODUCT_URL}?utm_source=journal&utm_medium=native_ad`} target="_blank" rel="noopener noreferrer">
+      <a href={productUrl("/", "article")} target="_blank" rel="noopener noreferrer">
         <Button className="mt-4" size="sm">
           Попробовать бесплатно
         </Button>

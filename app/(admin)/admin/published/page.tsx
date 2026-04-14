@@ -1,8 +1,17 @@
 import { getAdminArticles } from "@/lib/admin-queries";
 import { ArticleList } from "@/components/admin/article-list";
+import { AdminArticlesFilters } from "@/components/admin/admin-articles-filters";
 
-export default async function AdminPublishedPage() {
-  const articles = await getAdminArticles("published");
+export default async function AdminPublishedPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; category?: string }>;
+}) {
+  const sp = await searchParams;
+  const articles = await getAdminArticles("published", {
+    q: sp.q,
+    categoryId: sp.category,
+  });
 
   return (
     <div>
@@ -12,6 +21,8 @@ export default async function AdminPublishedPage() {
           {articles.length} опубликованных статей
         </p>
       </div>
+
+      <AdminArticlesFilters searchParams={sp} resetHref="/admin/published" />
 
       <ArticleList articles={articles} showUnpublishAction />
     </div>

@@ -39,16 +39,21 @@ export function ArticleCard({ article, variant = "default" }: ArticleCardProps) 
             {article.excerpt && (
               <p className="mt-2 max-w-2xl text-sm text-white/80 sm:text-base">{article.excerpt}</p>
             )}
-            <div className="mt-3 flex items-center gap-4 text-sm text-white/60">
-              <span className="flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5" />
-                {article.reading_time_minutes} мин
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div className="flex flex-wrap items-center gap-4 text-sm text-white/60">
+                <span className="flex items-center gap-1">
+                  <Clock className="h-3.5 w-3.5" />
+                  {article.reading_time_minutes} мин
+                </span>
+                <span className="flex items-center gap-1">
+                  <Eye className="h-3.5 w-3.5" />
+                  {formatViewCount(article.view_count)}
+                </span>
+                {article.published_at && <span>{formatDate(article.published_at)}</span>}
+              </div>
+              <span className="inline-flex w-full shrink-0 items-center justify-center rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-neutral-900 shadow-md transition group-hover:bg-white/95 sm:w-auto">
+                Читать
               </span>
-              <span className="flex items-center gap-1">
-                <Eye className="h-3.5 w-3.5" />
-                {formatViewCount(article.view_count)}
-              </span>
-              {article.published_at && <span>{formatDate(article.published_at)}</span>}
             </div>
           </div>
         </div>

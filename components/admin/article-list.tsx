@@ -78,7 +78,14 @@ export function ArticleList({
           <div className="flex items-center gap-1">
             {article.status === "published" && (
               <Link href={`/blog/${article.slug}`} target="_blank">
-                <Button variant="ghost" size="sm" title="Просмотр">
+                <Button variant="ghost" size="sm" title="Как на сайте">
+                  <Eye className="h-4 w-4" />
+                </Button>
+              </Link>
+            )}
+            {article.status === "draft" && (
+              <Link href={`/admin/preview/${article.id}`} target="_blank">
+                <Button variant="ghost" size="sm" title="Превью черновика">
                   <Eye className="h-4 w-4" />
                 </Button>
               </Link>

@@ -3,7 +3,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Search, Menu, X } from "lucide-react";
-import { SITE_NAME, PRODUCT_URL, PRODUCT_NAME, NAV_CATEGORIES } from "@/lib/constants";
+import {
+  SITE_NAME,
+  MEDIA_SERIES_NAME,
+  PRODUCT_NAME,
+  NAV_CATEGORIES,
+} from "@/lib/constants";
+import { productUrl } from "@/lib/product-links";
 
 export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -17,15 +23,20 @@ export function Header() {
         <div className="flex h-14 items-center justify-between">
           <div className="flex items-center gap-4">
             <a
-              href={PRODUCT_URL}
+              href={productUrl("/", "header")}
               className="text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
               {PRODUCT_NAME}
             </a>
             <span className="text-border">|</span>
-            <Link href="/" className="text-xl font-black tracking-tight">
-              {SITE_NAME}
-            </Link>
+            <div className="flex flex-col">
+              <Link href="/" className="text-xl font-black leading-tight tracking-tight">
+                {SITE_NAME}
+              </Link>
+              <span className="hidden text-[10px] font-semibold uppercase tracking-wider text-muted-foreground sm:block">
+                {MEDIA_SERIES_NAME}
+              </span>
+            </div>
           </div>
 
           <div className="flex items-center gap-2">
@@ -89,7 +100,7 @@ export function Header() {
             href="/rubric/all"
             className="whitespace-nowrap text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
-            ...
+            Все рубрики
           </Link>
         </nav>
       </div>
