@@ -1,36 +1,81 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Lexis Sales — Корпоративное медиа о продажах
 
-## Getting Started
+SEO-оптимизированное медиа на Next.js с админ-панелью и WYSIWYG-редактором.
 
-First, run the development server:
+## Стек
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **Frontend:** Next.js 16 (App Router) + TypeScript + Tailwind CSS 4
+- **Backend:** Supabase (PostgreSQL + Auth + Storage)
+- **Редактор:** TipTap (WYSIWYG)
+- **Деплой:** Docker (VPS)
+
+## Быстрый старт
+
+### 1. Supabase
+
+1. Создайте проект на [supabase.com](https://supabase.com)
+2. Откройте SQL Editor и выполните `supabase/schema.sql`
+3. Затем выполните `supabase/seed.sql`
+4. Создайте Storage bucket `article-images` (public)
+5. Создайте пользователя через Authentication, затем в SQL Editor:
+
+```sql
+update profiles set is_admin = true where id = '<user-uuid>';
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Переменные окружения
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+cp .env.local.example .env.local
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Заполните значения из Supabase Dashboard → Settings → API.
 
-## Learn More
+### 3. Запуск
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm install
+npm run dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Сайт: http://localhost:3000  
+Админка: http://localhost:3000/admin
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 4. Docker (продакшен)
 
-## Deploy on Vercel
+```bash
+docker compose up -d --build
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Структура
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+app/
+  (public)/          Публичный сайт (SSR/ISR)
+  (admin)/admin/     Админ-панель (защищена auth)
+  api/               API endpoints
+components/
+  public/            Компоненты публичного сайта
+  admin/             Компоненты админки
+  editor/            TipTap WYSIWYG редактор
+  ui/                UI-примитивы
+lib/
+  supabase/          Клиенты Supabase
+  queries.ts         Запросы для публичного сайта
+  admin-queries.ts   Запросы для админки
+  admin-actions.ts   Server Actions (CRUD)
+supabase/
+  schema.sql         Схема БД + RLS
+  seed.sql           Начальные данные
+```
+
+## Phase 2 (AI-движок)
+
+Точка интеграции: `POST /api/revalidate` — после генерации статьи AI-движок вставляет запись в Supabase и вызывает этот endpoint для обновления кэша.
+
+```bash
+curl -X POST https://your-domain.com/api/revalidate \
+  -H "Content-Type: application/json" \
+  -H "x-revalidate-secret: YOUR_SECRET" \
+  -d '{"slug": "article-slug"}'
+```
