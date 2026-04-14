@@ -79,3 +79,17 @@ curl -X POST https://your-domain.com/api/revalidate \
   -H "x-revalidate-secret: YOUR_SECRET" \
   -d '{"slug": "article-slug"}'
 ```
+
+## GitHub (коллаборация)
+
+Секреты не в репозитории: `.env.local` в `.gitignore`. У каждого разработчика свой `cp .env.local.example .env.local` и свои ключи Supabase.
+
+**Первый пуш** (после создания пустого репозитория на github.com, без README):
+
+```bash
+cd web
+git remote add origin https://github.com/ВАШ_ЛОГИН/ИМЯ_РЕПО.git
+git push -u origin main
+```
+
+Дальше друг клонирует: `git clone ...` и настраивает `.env.local`.
